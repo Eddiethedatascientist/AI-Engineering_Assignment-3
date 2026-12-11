@@ -173,20 +173,37 @@ Run the tests using the test command documented in the repository.
 
 ## 10. Results and Observations
 
-The generated PNG images provide a record of the painting at each iteration. They can be used to examine how the drawing changes in response to the Critic's feedback.
+The implemented system successfully demonstrated the execution of a multi-agent iterative drawing workflow using Google's Agent Development Kit (ADK).
 
-The conversation log preserves the interaction between Sakuko and Shiori, including the Critic's evaluations and the Painter's subsequent refinements.
+The following results were observed during execution:
 
-Together, the saved images and conversation log provide evidence of the iterative drawing process and the agents' collaboration.
+- **Agent initialization:** Both the Painter (Sakuko) and Critic (Shiori) agents were successfully initialized and executed.
+- **Sequential orchestration:** The `SequentialAgent` correctly coordinated the Painter and Critic, ensuring that the Critic evaluated the painting after each drawing iteration.
+- **Iterative collaboration:** The `LoopAgent` successfully repeated the drawing and evaluation process. The conversation log demonstrates multiple rounds of interaction, in which the Critic provided feedback and the Painter used it to refine the painting.
+- **Multimodal visual evaluation:** The Critic successfully received the actual rendered PNG image through its `before_model_callback`. This allowed it to evaluate the painting directly rather than relying exclusively on textual descriptions.
+- **Image generation and storage:** The system successfully generated and saved the resulting images as numbered PNG files, preserving the output of individual iterations.
+- **Workflow termination:** The Critic successfully invoked the `exit_loop` tool when it determined that the painting had reached an acceptable level of quality, allowing the workflow to terminate. A maximum iteration limit of 30 was also configured as a safeguard.
+
+The generated images and the full conversation log provide evidence of the system's execution and the interaction between the two agents.
+
+Overall, the assignment demonstrates that two ADK-based agents can collaborate through a structured orchestration workflow, exchange visual information, iteratively refine an output, and terminate execution based on an agent-defined condition.
 
 ## 11. Design Decisions and Limitations
 
-- **Separate agent responsibilities:** The Painter focuses on image generation, while the Critic focuses on visual evaluation. This separation makes the workflow easier to understand and maintain.
-- **ADK-native orchestration:** `SequentialAgent` and `LoopAgent` manage the collaboration without a manually implemented Python iteration loop.
-- **Multimodal evaluation:** Passing the actual rendered image to the Critic enables visual feedback instead of relying exclusively on textual descriptions.
-- **Pillow canvas:** Pillow provides a lightweight way to create and manipulate the digital canvas.
-- **Iteration limit:** A maximum of 30 rounds prevents the workflow from running indefinitely.
-- **Image resolution:** The 200 × 200 canvas is intentionally small, which limits the level of visual detail that can be represented.
+### Design Decisions
+
+- **Separation of responsibilities:** The Painter and Critic have distinct roles. The Painter focuses on generating and refining the image, while the Critic independently evaluates the visual output and provides feedback. This separation makes the system modular and easier to maintain.
+- **ADK-native orchestration:** `SequentialAgent` and `LoopAgent` are used to coordinate the agents and manage iterative execution. This avoids implementing the orchestration logic through manual Python loops and follows the intended ADK workflow design.
+- **Multimodal visual evaluation:** The Critic receives the actual rendered PNG image through a `before_model_callback`, allowing it to evaluate the visual output directly rather than relying solely on textual descriptions.
+- **Pillow-based drawing environment:** Pillow provides a lightweight and straightforward approach to creating and manipulating the digital canvas without requiring a separate graphics engine.
+- **Controlled iteration:** The Critic can terminate the workflow through `exit_loop`, while a maximum limit of 30 iterations prevents indefinite execution.
+
+### Limitations
+
+- **Model context and token budget:** The model's relatively limited context and token budget can become a constraint when processing long and complex prompts. The Painter and Critic exchange detailed instructions and feedback throughout multiple iterations, causing token consumption to accumulate. Consequently, long conversations may exhaust the available token budget before the desired level of refinement is achieved.
+- **Image resolution:** The canvas is limited to 200 × 200 pixels, restricting the level of detail and visual complexity that can be represented.
+- **Model-dependent output quality:** The quality of generated images and the usefulness of visual feedback depend on the capabilities of the underlying model. The Critic's evaluation is also subjective and may not always lead to the most effective refinements.
+- **Iteration efficiency:** Each additional round requires further model inference and token consumption. Therefore, more iterations do not necessarily guarantee proportionally better results and may increase execution time and resource usage.
 
 ## 12. Assignment Deliverables
 
